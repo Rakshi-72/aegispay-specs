@@ -11,8 +11,8 @@ window.AEGISPAY_CATALOG = {
     kafkaVersion: "3.8.0 (KRaft)",
     redisVersion: "7.4",
     reposCount: 7,
-    testsPassing: 61,
-    note: "All 61 automated unit, ArchUnit, QuarkusTest, real Quarkus OIDC/JWKS/RBAC (`401`/`403`/`404`/spoofed-header), and PII Vault crypto tests pass locally. ADR-013 defines the external PII Vault boundary; aegispay-pii-vault-soa-svc is planned next. Docker-backed ITs and live mTLS/Envoy runs await Docker Desktop."
+    testsPassing: 62,
+    note: "All 62 automated tests pass (including PaymentMongoKafkaIT against real mongo:8.0 rs0 and real Quarkus OIDC/JWKS/RBAC checks). Full local stack verified live: 11 Docker containers + 4 Quarkus microservices (%mtls TLS 1.3), Envoy :8443 -> Payment -> gRPC mTLS :9001 -> Risk -> Redis 7.4 Lua -> MongoDB rs0 -> Outbox -> Kafka -> Ledger ($97.00/$3.00) + Notification retry ladder (1m->10m->1h->DLQ). ADR-013 defines external PII Vault (planned)."
   },
 
   components: {
@@ -110,7 +110,7 @@ window.AEGISPAY_CATALOG = {
       badgeClass: "b-edsa",
       summary: "Hybrid synchronous REST (`/v1` deprecated + `/v2`) + gRPC risk client + async Kafka Transactional Outbox payment orchestrator backed by MongoDB Replica Set.",
       repo: "D:\\coding\\aegispay-payment-edsa-svc",
-      tests: "6/6 passing (concurrent test-port: 0)",
+      tests: "6/6 unit/OIDC + 1/1 PaymentMongoKafkaIT (real mongo:8.0 rs0)",
       ports: ["HTTP :8081 (mTLS in %mtls)", "gRPC client -> :9001"],
       protocols: ["REST / OpenAPI 3.1 (v1 & v2)", "gRPC / Protobuf client", "Kafka Avro producer"],
       responsibilities: [
