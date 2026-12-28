@@ -1,0 +1,104 @@
+name: pr-checks
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  pr-description-check:
+    runs-on: ubuntu-latest
+    env:
+      PR_TITLE: ${{ github.event.pull_request.title }}
+      PR_BODY: ${{ github.event.pull_request.body }}
+    steps:
+      - name: Validate Conventional Commit title and mandatory PR sections
+        run: |
+          python3 - <<'PY'
+          import os, re, sys
+
+          title = (os.environ.get("PR_TITLE") or "").strip()
+          body = os.environ.get("PR_BODY") or ""
+          errors = []
+
+          title_re = re.compile(r"^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-z0-9._-]+\))?!?: .{5,}$")
+          if not title_re.match(title):
+              errors.append(
+                  f"PR title does not match Conventional Commits ('type(scope): summary'): {title!r}"
+              )
+
+          cleaned = re.sub(r"<!--.*?-->", "", body, flags=re.S)
+          required = [
+              "Summary",
+              "Type of Change",
+              "Changes",
+              "Verification",
+              "Risk & Rollback",
+              "Checklist",
+          ]
+
+          sections = {}
+          current = None
+          for line in cleaned.splitlines():
+              m = re.match(r"^##\s+(.+?)\s*$", line)
+              if m:
+                  current = m.group(1)
+                  sections[current] = []
+              elif current is not None:
+                  sections[current].append(line)
+
+          for name in required:
+              if name not in sections:
+                  errors.append(f"Missing mandatory section: '## {name}'")
+                  continue
+              content = "\n".join(sections[name]).strip()
+              meaningful = re.sub(r"^[-*]\s*$", "", content, flags=re.M).strip()
+              if not meaningful:
+                  errors.append(f"Mandatory section is empty: '## {name}'")
+
+          if errors:
+              print("PR description check failed:")
+              for e in errors:
+                  print(f"  - {e}")
+              sys.exit(1)
+
+          print("PR title and mandatory description sections are valid.")
+          PY
+
+  yaml-syntax-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate YAML syntax across repository
+        run: |
+          python3 -m pip install --quiet pyyaml
+          python3 - <<'PY'
+          import os, sys, yaml
+
+          skip_dirs = {".git", "node_modules", "target", "templates"}
+          checked = 0
+          errors = []
+
+          for root, dirs, files in os.walk("."):
+              dirs[:] = [d for d in dirs if d not in skip_dirs]
+              for fname in sorted(files):
+                  if not fname.endswith((".yml", ".yaml")):
+                      continue
+                  path = os.path.join(root, fname)
+                  checked += 1
+                  try:
+                      with open(path, "r", encoding="utf-8") as fh:
+                          list(yaml.safe_load_all(fh))
+                  except yaml.YAMLError as exc:
+                      errors.append(f"{path}: {exc}")
+
+          print(f"Checked {checked} YAML file(s).")
+          if errors:
+              print("YAML syntax errors found:")
+              for e in errors:
+                  print(f"  - {e}")
+              sys.exit(1)
+          PY
