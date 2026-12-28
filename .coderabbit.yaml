@@ -1,0 +1,17 @@
+language: en-US
+reviews:
+  profile: assertive
+  request_changes_workflow: false
+  high_level_summary: true
+  poem: false
+  review_status: true
+  auto_review:
+    enabled: true
+    drafts: false
+  path_instructions:
+    - path: "**/*.html"
+      instructions: "Check accessibility (labels, alt/aria attributes), semantic markup, and valid relative links."
+    - path: "**/*.js"
+      instructions: "Check XSS escaping, safe regexes (no ReDoS backtracking), and catalog link consistency."
+chat:
+  auto_reply: true

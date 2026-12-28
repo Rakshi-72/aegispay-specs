@@ -464,7 +464,7 @@
         ? `<a href="component.html?id=${encodeURIComponent(op.componentId)}">← ${escapeHtml(C.components[op.componentId].name)}</a>`
         : `<span>Cross-service pure Java 25 domain</span>`;
 
-      const sourceHtml = op.source.split(/\s+·\s+/).map((s) => `<code>${escapeHtml(s)}</code>`).join("");
+      const sourceHtml = op.source.split("·").map((s) => s.trim()).filter(Boolean).map((s) => `<code>${escapeHtml(s)}</code>`).join("");
       const sheet = el("div", {
         class: "op-sheet",
         html: `
