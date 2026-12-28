@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SDK, Deploy & ADRs — AegisPay Specs</title>
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+  <main class="container">
+    <section class="hero">
+      <h1>Platform SDKs, Polyrepo Map, GitOps &amp; ADRs</h1>
+      <p>Modular Java 25 libraries, custom Quarkus extension, branch-per-environment GitOps (<code>iso → qcp → uat → pdt → prd</code>), and all 12 Architecture Decision Records.</p>
+    </section>
+
+    <section class="section">
+      <h2>Repositories (7)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Repository</th><th>Branch(es)</th><th>Role</th></tr></thead>
+          <tbody id="repos-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>SDK &amp; Contract Modules (41/41 Tests Passing)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Module</th><th>Tests</th><th>Capabilities</th></tr></thead>
+          <tbody id="sdk-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>GitOps Branch Promotion &amp; Layering (<code>aegispay-deploy</code>)</h2>
+      <pre>MS PR merged -&gt; scripts/bump-service-version.sh updates Chart.yaml + values-default.yaml on `iso`
+             -&gt; Argo CD ApplicationSet syncs `iso`
+             -&gt; Promote via PR: iso -&gt; qcp -&gt; uat -&gt; pdt -&gt; prd
+
+Precedence: charts/aegispay-chart/values.yaml  &lt;  values-default.yaml (global.env + MS env)  &lt;  namespaces/*.yaml</pre>
+      <ul class="clean">
+        <li>Hardened pods: <code>runAsNonRoot: true</code>, UID <code>1001</code>, <code>readOnlyRootFilesystem: true</code>, <code>capabilities.drop: ["ALL"]</code>, <code>automountServiceAccountToken: false</code>, optional immutable <code>imageDigest</code> (<code>@sha256:...</code>).</li>
+        <li>Topology-matching NetworkPolicies block <code>risk-soa-svc → kafka:9092</code> and <code>notification-eda-svc</code> Envoy HTTP ingress &amp; private/metadata egress.</li>
+      </ul>
+    </section>
+
+    <section class="section">
+      <h2>Architecture Decision Records (001–012)</h2>
+      <ul id="adrs-list" class="clean"></ul>
+    </section>
+  </main>
+  <script src="data/catalog.js"></script>
+  <script src="assets/app.js"></script>
+  <script>
+    AegisSpecs.renderHeader("platform.html");
+    AegisSpecs.renderPlatformPage();
+    AegisSpecs.renderFooter();
+  </script>
+</body>
+</html>

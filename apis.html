@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>REST & gRPC APIs — AegisPay Specs</title>
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+  <main class="container">
+    <section class="hero">
+      <h1>REST (OpenAPI 3.1) &amp; gRPC (Protobuf v3) Catalog</h1>
+      <p>Every endpoint is contract-first generated from YAML/Proto in <code>aegispay-platform-sdk/platform-contracts/</code> and linted with Spectral &amp; Buf.</p>
+    </section>
+
+    <section class="section">
+      <div class="controls">
+        <input id="api-search" type="search" placeholder="Search path, method, contract, notes..." />
+        <select id="api-service">
+          <option value="">All services</option>
+          <option value="aegispay-payment-edsa-svc">aegispay-payment-edsa-svc</option>
+          <option value="aegispay-ledger-edsa-svc">aegispay-ledger-edsa-svc</option>
+          <option value="aegispay-risk-soa-svc">aegispay-risk-soa-svc</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Method</th><th>Path / RPC</th><th>Service</th><th>Contract File</th><th>Auth / Isolation</th><th>Behavior &amp; Notes</th></tr>
+          </thead>
+          <tbody id="apis-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <script src="data/catalog.js"></script>
+  <script src="assets/app.js"></script>
+  <script>
+    AegisSpecs.renderHeader("apis.html");
+    AegisSpecs.renderApisPage();
+    AegisSpecs.renderFooter();
+  </script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MongoDB Databases — AegisPay Specs</title>
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+  <main class="container">
+    <section class="hero">
+      <h1>MongoDB 8.0 Databases, Indexes &amp; Validators</h1>
+      <p>Strict <strong>DB-per-service</strong> isolation on Replica Set <code>rs0</code>. All collections are accessed through <code>TenantScopedDatabase</code>/<code>TenantScopedCollection</code> (raw <code>MongoCollection</code> banned by ArchUnit). All money uses <code>Decimal128</code> via <code>MoneyCodec</code>.</p>
+    </section>
+    <div id="mongo-dbs"></div>
+  </main>
+  <script src="data/catalog.js"></script>
+  <script src="assets/app.js"></script>
+  <script>
+    AegisSpecs.renderHeader("mongodb.html");
+    AegisSpecs.renderMongoPage();
+    AegisSpecs.renderFooter();
+  </script>
+</body>
+</html>

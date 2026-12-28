@@ -1,0 +1,21 @@
+name: ci
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+
+jobs:
+  validate-specs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: node --check data/catalog.js
+      - run: node --check assets/app.js
+      - run: |
+          for f in index.html uml.html component.html apis.html kafka.html mongodb.html platform.html; do
+            test -f "$f" || { echo "Missing $f"; exit 1; }
+          done

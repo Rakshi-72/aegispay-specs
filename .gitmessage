@@ -1,0 +1,66 @@
+# ==============================================================================
+# AegisPay Commit Template (Conventional Commits + CCB Change Record)
+# ==============================================================================
+# Header format: <type>(<scope>): <imperative summary>  (max 72 chars)
+#
+# Allowed <type>:
+#   feat     - New feature or capability
+#   fix      - Bug fix
+#   security - Auth, RBAC, TLS/mTLS, PII Vault, crypto, SSRF, secret hygiene
+#   refactor - Code change with no behavior change (e.g., variable cleanup)
+#   perf     - Performance / caching / latency improvement
+#   test     - Unit, ArchUnit, QuarkusTest, IT, load, or chaos tests
+#   docs     - ADRs, runbooks, READMEs, specs portal, learning guides
+#   build    - Maven POM, BOM, Dockerfiles, dependency updates
+#   ci       - GitHub Actions, Renovate, quality/security gates
+#   chore    - Maintenance, templates, gitignore, repo scaffolding
+#   revert   - Revert a previous commit
+#
+# Common <scope>:
+#   sdk, core, context, obs, mongo, messaging, api-compat, security, ext,
+#   caching, resilience, testing, contracts, payment, ledger, risk,
+#   notification, pii-vault, deploy, helm, argocd, envoy, keycloak, specs, repo
+#
+# Note: Lines starting with '#' are ignored by Git. Replace all <...> fields.
+# ==============================================================================
+
+<type>(<scope>): <imperative summary, max 72 chars, no trailing period>
+
+## Summary (Why)
+<Explain the business and technical reason for this change in 1-3 lines.>
+
+## Changes (What)
+- <Key change 1>
+- <Key change 2>
+
+## CCB Classification
+Change-Type: Standard | Normal | Emergency
+CCB-Ticket: <AEGIS-XXXX | N/A>
+Risk-Level: Low | Medium | High | Critical
+Blast-Radius: <services / DBs / Kafka topics / K8s namespaces affected>
+Contract-Impact: None | Backward-Compatible | Breaking
+Schema-Migration: None | Additive | Expand-and-Contract | Rollback-Safe
+Security-PII-Impact: None | Auth-RBAC | TLS-mTLS | PII-Vault-ADR-013
+
+## Verification Evidence
+- Automated tests: <command & exact pass/fail counts>
+- Security/compat checks: <secret scan / ArchUnit / buf / spectral / helm lint>
+- Manual smoke checks: <endpoint or flow verified | N/A>
+
+## Deployment & Rollback Plan
+Target-Envs: <iso -> qcp -> uat -> pdt -> prd | N/A>
+Config-Or-Secrets: <new env vars / Vault-ESO keys | None>
+Rollback-Plan: <revert commit / previous image digest / migration fallback>
+
+## CCB Sign-Off (Required for Normal / High / Critical changes)
+Reviewed-By: <name/team | Pending>
+CCB-Approver: <name/role | N/A for Standard>
+Security-Approver: <name/role | N/A>
+
+## Trailers
+# Uncomment as needed:
+# ADR-Ref: ADR-013
+# PII-Check: Confirmed zero raw PII, private keys, or live secrets included
+# BREAKING CHANGE: <describe breaking change and migration path>
+# Refs: #123
+# Closes: #123

@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kafka & Avro — AegisPay Specs</title>
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+  <main class="container">
+    <section class="hero">
+      <h1>Apache Kafka 3.8 KRaft &amp; Avro Event Catalog</h1>
+      <p>Asynchronous backbone linking <code>edsa</code> and <code>eda</code> services. <code>aegispay-risk-soa-svc</code> has <strong>zero Kafka access</strong> (enforced at build time, ArchUnit, and K8s NetworkPolicy).</p>
+    </section>
+
+    <section class="section">
+      <h2>Webhook Retry Ladder &amp; Pure-EDA Replay Command Flow (SVG)</h2>
+      <div class="diagram-frame">
+        <div class="diagram-wrap">
+          <svg viewBox="0 0 1110 198" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Webhook retry ladder diagram">
+            <defs>
+              <marker id="k-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M0,0 L10,5 L0,10 z" fill="#c62828"/>
+              </marker>
+              <marker id="k-sec" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M0,0 L10,5 L0,10 z" fill="#881337"/>
+              </marker>
+              <marker id="k-grn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M0,0 L10,5 L0,10 z" fill="#157347"/>
+              </marker>
+            </defs>
+
+            <!-- Domain Events UML Component -->
+            <g>
+              <rect x="26" y="34" width="154" height="54" rx="2" fill="#e8eff6" stroke="#0f4c81" stroke-width="1.7"/>
+              <rect x="18" y="43" width="15" height="10" fill="#e8eff6" stroke="#0f4c81" stroke-width="1.4"/>
+              <rect x="18" y="61" width="15" height="10" fill="#e8eff6" stroke="#0f4c81" stroke-width="1.4"/>
+              <text x="108" y="57" text-anchor="middle" fill="#14181f" font-family="Consolas, monospace" font-size="11" font-weight="700">Domain Events</text>
+              <text x="108" y="74" text-anchor="middle" fill="#0f4c81" font-family="Consolas, monospace" font-size="9.2">payment / ledger v1</text>
+            </g>
+
+            <!-- Red Kafka Capsule: retry.1m.v1 -->
+            <line x1="180" y1="61" x2="220" y2="61" stroke="#c62828" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#k-arr)"/>
+            <g>
+              <rect x="223" y="34" width="160" height="54" rx="27" fill="#fdecec" stroke="#c62828" stroke-width="1.7"/>
+              <ellipse cx="356" cy="61" rx="8" ry="27" fill="#f7cfcf" stroke="#c62828" stroke-width="1.3"/>
+              <text x="296" y="57" text-anchor="middle" fill="#7f1d1d" font-family="Consolas, monospace" font-size="10.8" font-weight="700">retry.1m.v1</text>
+              <text x="296" y="73" text-anchor="middle" fill="#b91c1c" font-family="Consolas, monospace" font-size="8.8">attempt 1 fail</text>
+            </g>
+
+            <!-- Red Kafka Capsule: retry.10m.v1 -->
+            <line x1="383" y1="61" x2="421" y2="61" stroke="#c62828" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#k-arr)"/>
+            <g>
+              <rect x="424" y="34" width="160" height="54" rx="27" fill="#fdecec" stroke="#c62828" stroke-width="1.7"/>
+              <ellipse cx="557" cy="61" rx="8" ry="27" fill="#f7cfcf" stroke="#c62828" stroke-width="1.3"/>
+              <text x="497" y="57" text-anchor="middle" fill="#7f1d1d" font-family="Consolas, monospace" font-size="10.8" font-weight="700">retry.10m.v1</text>
+              <text x="497" y="73" text-anchor="middle" fill="#b91c1c" font-family="Consolas, monospace" font-size="8.8">attempt 2 fail</text>
+            </g>
+
+            <!-- Red Kafka Capsule: retry.1h.v1 -->
+            <line x1="584" y1="61" x2="622" y2="61" stroke="#c62828" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#k-arr)"/>
+            <g>
+              <rect x="625" y="34" width="160" height="54" rx="27" fill="#fdecec" stroke="#c62828" stroke-width="1.7"/>
+              <ellipse cx="758" cy="61" rx="8" ry="27" fill="#f7cfcf" stroke="#c62828" stroke-width="1.3"/>
+              <text x="698" y="57" text-anchor="middle" fill="#7f1d1d" font-family="Consolas, monospace" font-size="10.8" font-weight="700">retry.1h.v1</text>
+              <text x="698" y="73" text-anchor="middle" fill="#b91c1c" font-family="Consolas, monospace" font-size="8.8">attempt 3 fail</text>
+            </g>
+
+            <!-- Dead Letter Red Capsule -->
+            <line x1="785" y1="61" x2="824" y2="61" stroke="#881337" stroke-width="1.9" stroke-dasharray="5 3" marker-end="url(#k-sec)"/>
+            <g>
+              <rect x="827" y="34" width="256" height="54" rx="27" fill="#fae2e6" stroke="#881337" stroke-width="2"/>
+              <ellipse cx="1056" cy="61" rx="9" ry="27" fill="#f1bcc5" stroke="#881337" stroke-width="1.5"/>
+              <ellipse cx="1056" cy="61" rx="4" ry="18" fill="none" stroke="#881337" stroke-width="1"/>
+              <text x="944" y="57" text-anchor="middle" fill="#6b0f2c" font-family="Consolas, monospace" font-size="10.8" font-weight="700">aegis.webhook.dlq.v1</text>
+              <text x="944" y="73" text-anchor="middle" fill="#881337" font-family="Consolas, monospace" font-size="8.8">attempt 4 · 4xx · SSRF blocked</text>
+            </g>
+
+            <!-- Replay Command Capsule (Kafka Red Capsule with green replay flow) -->
+            <g>
+              <rect x="330" y="122" width="415" height="52" rx="26" fill="#fdecec" stroke="#c62828" stroke-width="1.8"/>
+              <ellipse cx="719" cy="148" rx="9" ry="26" fill="#f7cfcf" stroke="#c62828" stroke-width="1.3"/>
+              <text x="528" y="144" text-anchor="middle" fill="#7f1d1d" font-family="Consolas, monospace" font-size="11" font-weight="700">aegis.webhook.replay.cmd.v1 (Pure-EDA Replay)</text>
+              <text x="528" y="161" text-anchor="middle" fill="#b91c1c" font-family="Consolas, monospace" font-size="9.2">WebhookReplayCommandV1 · Zero HTTP endpoints</text>
+            </g>
+            <path d="M954,88 L954,148 L748,148" fill="none" stroke="#157347" stroke-width="1.7" stroke-dasharray="5 3" marker-end="url(#k-grn)"/>
+            <path d="M330,148 L104,148 L104,91" fill="none" stroke="#157347" stroke-width="1.7" stroke-dasharray="5 3" marker-end="url(#k-grn)"/>
+            <rect x="795" y="138" width="110" height="16" fill="#fcfbf8"/>
+            <text x="850" y="149" text-anchor="middle" fill="#157347" font-family="Consolas, monospace" font-size="8.8" font-weight="700">replay lookup</text>
+            <rect x="165" y="138" width="104" height="16" fill="#fcfbf8"/>
+            <text x="217" y="149" text-anchor="middle" fill="#157347" font-family="Consolas, monospace" font-size="8.8" font-weight="700">attempt = 1</text>
+          </svg>
+        </div>
+        <div class="title-block"><span><strong>DWG NO.</strong> AEGIS-KAFKA-01</span><span><strong>SHAPE KEY</strong> RED CAPSULE = KAFKA TOPIC · COMPONENT = SERVICE</span></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Topics (7)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Topic</th><th>Producer</th><th>Consumer(s)</th><th>Partition Key</th><th>Schema</th><th>Notes</th></tr></thead>
+          <tbody id="kafka-topics-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Avro Schemas</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Schema</th><th>Source File</th><th>Fields</th></tr></thead>
+          <tbody id="avro-schemas-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <script src="data/catalog.js"></script>
+  <script src="assets/app.js"></script>
+  <script>
+    AegisSpecs.renderHeader("kafka.html");
+    AegisSpecs.renderKafkaPage();
+    AegisSpecs.renderFooter();
+  </script>
+</body>
+</html>
